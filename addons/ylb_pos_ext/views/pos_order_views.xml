@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 在原生 POS 订单表单上显示渠道与磐石订单号 -->
+    <record id="view_pos_order_form_ylb" model="ir.ui.view">
+        <field name="name">pos.order.form.ylb</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_form"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="ylb_order_no"/>
+                <field name="channel"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- 日结向导 -->
+    <record id="view_ylb_day_report_form" model="ir.ui.view">
+        <field name="name">ylb.pos.day.report.form</field>
+        <field name="model">ylb.pos.day.report</field>
+        <field name="arch" type="xml">
+            <form string="日结营业额">
+                <sheet>
+                    <group>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="total_amount"/>
+                        <field name="order_count"/>
+                        <field name="pos_amount"/>
+                        <field name="online_amount"/>
+                    </group>
+                    <footer>
+                        <button name="action_compute" string="计算" type="object" class="btn-primary"/>
+                        <button string="关闭" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ylb_day_report" model="ir.actions.act_window">
+        <field name="name">日结营业额</field>
+        <field name="res_model">ylb.pos.day.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_ylb_root" name="云楼·磐石" sequence="90"/>
+    <menuitem id="menu_ylb_day_report" name="日结营业额" parent="menu_ylb_root"
+              action="action_ylb_day_report" sequence="10"/>
+</odoo>

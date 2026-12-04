@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 小票模板（TC-1.4.2 模拟打印：QWeb → PDF；P3 接真实网口小票机走硬件桥接）
+         金额字段由 Odoo 原生提供，布局为 58mm 热敏小票 -->
+    <template id="ylb_receipt_report">
+        <t t-call="web.html_container">
+            <div class="page" style="font-family: monospace; font-size: 10px; width: 58mm;">
+                <div style="text-align:center;">
+                    <strong>云楼·磐石</strong><br/>
+                    <t t-esc="order.company_id.name"/><br/>
+                    <t t-esc="order.ylb_order_no or order.name"/>
+                </div>
+                <hr/>
+                <div>日期：<t t-esc="order.date_order"/></div>
+                <div>收银：<t t-esc="order.user_id.name"/></div>
+                <hr/>
+                <table style="width:100%;">
+                    <t t-foreach="order.lines" t-as="line">
+                        <tr>
+                            <td><t t-esc="line.product_id.name"/></td>
+                            <td style="text-align:right;">
+                                <t t-esc="line.qty"/> x <t t-esc="line.price_unit"/>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+                <hr/>
+                <div style="text-align:right;">合计：<t t-esc="order.amount_total"/></div>
+                <div style="text-align:center;">谢谢惠顾</div>
+            </div>
+        </t>
+    </template>
+
+    <record id="action_ylb_receipt" model="ir.actions.report">
+        <field name="name">磐石小票</field>
+        <field name="model">pos.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ylb_pos_ext.ylb_receipt_report</field>
+        <field name="report_file">ylb_pos_ext.ylb_receipt_report</field>
+    </record>
+</odoo>

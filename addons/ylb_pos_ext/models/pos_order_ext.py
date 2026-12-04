@@ -23,6 +23,28 @@ class PosOrder(models.Model):
     idempotency_key = fields.Char(string="幂等键", index=True, copy=False)
     ylb_order_no = fields.Char(string="磐石订单号", readonly=True, copy=False)
 
+    # ---- 商城预留字段（11 号 5.3/5.6，P2 建表一次到位，红线缺一不可）----
+    fulfillment = fields.Selection(
+        [("instant", "即时"), ("pickup", "自提"), ("delivery", "配送")],
+        string="履约方式",
+        default="instant",
+        help="一期只用自提；配送费按距离+重量为二期（11 号 5.5）",
+    )
+    fulfillment_status = fields.Selection(
+        [
+            ("pending", "待核销"),
+            ("verified", "已核销"),
+            ("done", "已完成"),
+            ("refunded", "已退款"),
+        ],
+        string="履约状态",
+        default="done",
+    )
+    pickup_code = fields.Char(
+        string="自提核销码", index=True, copy=False,
+        help="线上下单生成，POS 核销，一码一核（20 号 WM-5）",
+    )
+
     _sql_constraints = [
         (
             "uniq_idempotency_key",

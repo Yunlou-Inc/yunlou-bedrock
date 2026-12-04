@@ -8,8 +8,6 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-import pytest
-
 # 把 ylb_base 的 money.py 作为纯模块加载（不触发 Odoo 包导入）
 MONEY_PATH = Path(__file__).resolve().parents[1] / "addons" / "ylb_base" / "models" / "money.py"
 sys.path.insert(0, str(MONEY_PATH.parent))

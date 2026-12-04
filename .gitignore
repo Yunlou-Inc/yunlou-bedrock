@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Odoo
+*.pyc
+odoo-data/
+filestore/
+
+# Docker / 本地环境
+.env
+*.local
+
+# 数据与备份（含敏感会员数据，禁止入库）
+*.sql
+*.dump
+*.bak
+data/
+backups/
+*余额*.xlsx
+*余额*.csv
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store

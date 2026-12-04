@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ylb_hardware_config_form" model="ir.ui.view">
+        <field name="name">ylb.hardware.config.form</field>
+        <field name="model">ylb.hardware.config</field>
+        <field name="arch" type="xml">
+            <form string="硬件桥接配置">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="bridge_url"/>
+                        <field name="timeout"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="硬件状态">
+                        <button name="status" string="刷新状态" type="object" class="btn-secondary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ylb_hardware_config" model="ir.actions.act_window">
+        <field name="name">硬件桥接配置</field>
+        <field name="res_model">ylb.hardware.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+
+    <menuitem id="menu_ylb_hardware_root" name="磐石硬件" sequence="95"/>
+    <menuitem id="menu_ylb_hardware_config" name="硬件桥接配置" parent="menu_ylb_hardware_root"
+              action="action_ylb_hardware_config" sequence="10"/>
+</odoo>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ylb_config_form" model="ir.ui.view">
+        <field name="name">ylb.config.form</field>
+        <field name="model">ylb.config</field>
+        <field name="arch" type="xml">
+            <form string="云楼·磐石配置">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="safety_stock_threshold"/>
+                        <field name="order_prefix"/>
+                        <field name="stored_value_online_enabled"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ylb_config" model="ir.actions.act_window">
+        <field name="name">磐石配置</field>
+        <field name="res_model">ylb.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+</odoo>

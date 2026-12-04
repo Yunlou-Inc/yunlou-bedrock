@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ylb_payment_manager,ylb.payment manager,model_ylb_payment,base.group_system,1,1,1,1
+access_ylb_payment_user,ylb.payment user,model_ylb_payment,base.group_user,1,1,1,0
+access_ylb_payment_finance,ylb.payment finance,model_ylb_payment,account.group_account_user,1,0,0,0

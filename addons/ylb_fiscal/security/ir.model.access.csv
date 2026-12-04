@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ylb_fiscal_manager,ylb.fiscal.invoice manager,model_ylb_fiscal_invoice,base.group_system,1,1,1,1
+access_ylb_fiscal_user,ylb.fiscal.invoice user,model_ylb_fiscal_invoice,base.group_user,1,1,1,0
+access_ylb_fiscal_finance,ylb.fiscal.invoice finance,model_ylb_fiscal_invoice,account.group_account_user,1,1,1,0

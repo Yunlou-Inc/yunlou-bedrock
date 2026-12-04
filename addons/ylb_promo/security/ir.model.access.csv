@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ylb_promorule_manager,ylb.promo.rule manager,model_ylb_promo_rule,base.group_system,1,1,1,1
+access_ylb_promorule_user,ylb.promo.rule user,model_ylb_promo_rule,base.group_user,1,0,0,0
+access_ylb_orderdiscount_manager,ylb.order.discount manager,model_ylb_order_discount,base.group_system,1,1,1,1
+access_ylb_orderdiscount_user,ylb.order.discount user,model_ylb_order_discount,base.group_user,1,0,0,0
+access_ylb_orderdiscount_finance,ylb.order.discount finance,model_ylb_order_discount,account.group_account_user,1,0,0,0

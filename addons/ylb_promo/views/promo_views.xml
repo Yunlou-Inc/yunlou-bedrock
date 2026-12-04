@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ylb_promo_rule_form" model="ir.ui.view">
+        <field name="name">ylb.promo.rule.form</field>
+        <field name="model">ylb.promo.rule</field>
+        <field name="arch" type="xml">
+            <form string="促销规则">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="type"/>
+                        <field name="active"/>
+                        <field name="priority"/>
+                    </group>
+                    <group string="满减配置">
+                        <field name="threshold"/>
+                        <field name="reduce_amount"/>
+                    </group>
+                    <group string="折扣配置">
+                        <field name="discount_rate"/>
+                    </group>
+                    <group string="生效期">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ylb_promo_rule_tree" model="ir.ui.view">
+        <field name="name">ylb.promo.rule.tree</field>
+        <field name="model">ylb.promo.rule</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="priority"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_ylb_promo_rule" model="ir.actions.act_window">
+        <field name="name">促销规则</field>
+        <field name="res_model">ylb.promo.rule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ylb_order_discount" model="ir.actions.act_window">
+        <field name="name">优惠分摊明细</field>
+        <field name="res_model">ylb.order.discount</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_ylb_promo_root" name="磐石促销" sequence="94"/>
+    <menuitem id="menu_ylb_promo_rule" name="促销规则" parent="menu_ylb_promo_root"
+              action="action_ylb_promo_rule" sequence="10"/>
+    <menuitem id="menu_ylb_order_discount" name="优惠分摊明细" parent="menu_ylb_promo_root"
+              action="action_ylb_order_discount" sequence="20"/>
+</odoo>

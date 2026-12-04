@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ylb_stocktxn_manager,ylb.stock.txn manager,model_ylb_stock_txn,base.group_system,1,1,1,1
+access_ylb_stocktxn_user,ylb.stock.txn user,model_ylb_stock_txn,base.group_user,1,0,0,0
+access_ylb_purchasein_manager,ylb.purchase.in manager,model_ylb_purchase_in,stock.group_stock_manager,1,1,1,1
+access_ylb_purchasein_user,ylb.purchase.in user,model_ylb_purchase_in,stock.group_stock_user,1,1,1,0
+access_ylb_purchaseinline_user,ylb.purchase.in.line user,model_ylb_purchase_in_line,stock.group_stock_user,1,1,1,1
+access_ylb_stockcount_manager,ylb.stock.count manager,model_ylb_stock_count,stock.group_stock_manager,1,1,1,1
+access_ylb_stockcount_user,ylb.stock.count user,model_ylb_stock_count,stock.group_stock_user,1,1,1,0
+access_ylb_stockcountline_user,ylb.stock.count.line user,model_ylb_stock_count_line,stock.group_stock_user,1,1,1,1

@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ylb_member_manager,ylb.member manager,model_ylb_member,base.group_system,1,1,1,1
+access_ylb_member_user,ylb.member user,model_ylb_member,base.group_user,1,1,1,0
+access_ylb_stored_manager,ylb.stored.value manager,model_ylb_stored_value,base.group_system,1,1,1,1
+access_ylb_stored_user,ylb.stored.value user,model_ylb_stored_value,base.group_user,1,0,0,0
+access_ylb_txn_manager,ylb.member.txn manager,model_ylb_member_txn,base.group_system,1,1,1,1
+access_ylb_txn_user,ylb.member.txn user,model_ylb_member_txn,base.group_user,1,0,0,0
+access_ylb_txn_finance,ylb.member.txn finance,model_ylb_member_txn,account.group_account_user,1,0,0,0

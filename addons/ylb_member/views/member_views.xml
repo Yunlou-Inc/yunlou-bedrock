@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ylb_member_form" model="ir.ui.view">
+        <field name="name">ylb.member.form</field>
+        <field name="model">ylb.member</field>
+        <field name="arch" type="xml">
+            <form string="会员">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="phone"/>
+                        <field name="openid"/>
+                        <field name="points"/>
+                    </group>
+                    <group string="储值">
+                        <field name="stored_value_id" readonly="1">
+                            <tree>
+                                <field name="balance"/>
+                                <field name="source"/>
+                                <field name="migrated_at"/>
+                            </tree>
+                        </field>
+                    </group>
+                    <group string="余额流水">
+                        <field name="txn_ids" readonly="1">
+                            <tree>
+                                <field name="create_date"/>
+                                <field name="type"/>
+                                <field name="amount"/>
+                                <field name="balance_after"/>
+                                <field name="channel"/>
+                                <field name="ref"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ylb_member_tree" model="ir.ui.view">
+        <field name="name">ylb.member.tree</field>
+        <field name="model">ylb.member</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="points"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_ylb_member" model="ir.actions.act_window">
+        <field name="name">会员管理</field>
+        <field name="res_model">ylb.member</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ylb_member_txn" model="ir.actions.act_window">
+        <field name="name">余额流水</field>
+        <field name="res_model">ylb.member.txn</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_ylb_member_root" name="磐石会员" sequence="92"/>
+    <menuitem id="menu_ylb_member" name="会员管理" parent="menu_ylb_member_root"
+              action="action_ylb_member" sequence="10"/>
+    <menuitem id="menu_ylb_member_txn" name="余额流水" parent="menu_ylb_member_root"
+              action="action_ylb_member_txn" sequence="20"/>
+</odoo>

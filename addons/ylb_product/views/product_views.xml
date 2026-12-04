@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 商品表单扩展：会员价 + 商城预留字段 -->
+    <record id="view_product_template_form_ylb" model="ir.ui.view">
+        <field name="name">product.template.form.ylb</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <field name="list_price" position="after">
+                <field name="member_price"/>
+                <field name="sale_unit"/>
+            </field>
+            <field name="sale_ok" position="after">
+                <field name="online_saleable"/>
+                <field name="online_status"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- 多条码管理（嵌入商品表单） -->
+    <record id="view_product_template_barcode_ylb" model="ir.ui.view">
+        <field name="name">product.template.barcode.ylb</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="磐石条码" name="ylb_barcodes">
+                    <field name="ylb_barcode_ids" readonly="0">
+                        <tree editable="bottom">
+                            <field name="barcode"/>
+                            <field name="code_type"/>
+                            <field name="active"/>
+                        </tree>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="action_ylb_barcode" model="ir.actions.act_window">
+        <field name="name">商品条码</field>
+        <field name="res_model">ylb.product.barcode</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_ylb_product_root" name="磐石商品" sequence="91"/>
+    <menuitem id="menu_ylb_barcode" name="商品条码" parent="menu_ylb_product_root"
+              action="action_ylb_barcode" sequence="10"/>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ylb_barcode_manager,ylb.product.barcode manager,model_ylb_product_barcode,base.group_system,1,1,1,1
+access_ylb_barcode_user,ylb.product.barcode user,model_ylb_product_barcode,base.group_user,1,1,1,1
+access_ylb_barcode_pos,ylb.product.barcode pos,model_ylb_product_barcode,point_of_sale.group_pos_user,1,0,0,0

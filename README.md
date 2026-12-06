@@ -100,6 +100,7 @@
 
 ### 快速入口
 
-- 🚀 **运行部署**：[deploy/RUNBOOK.md](deploy/RUNBOOK.md)（从零起系统 / 起停 / 迁移 / 备份恢复 / 对账 / 切换回滚）
+- 🚀 **运行部署（生产/staging，Docker）**：[deploy/RUNBOOK.md](deploy/RUNBOOK.md)（起停 / 迁移 / 备份恢复 / 对账 / 切换回滚）
+- 🍎 **本地开发（macOS 10.15+，已装 PostgreSQL，不用 Docker）**：[deploy/dev/DEV-MACOS.md](deploy/dev/DEV-MACOS.md)（源码 + 本地 PG，一键脚本 `setup_macos.sh`）
 - 🧪 **跑测试**：`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/`（143 passed）
 - 🔍 **对账门禁**：`scripts/reconcile_daily.py`（P4）、`scripts/cutover.py`（P5）

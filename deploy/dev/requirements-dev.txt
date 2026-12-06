@@ -1,0 +1,16 @@
+# 云楼·磐石 本地开发 Python 依赖（macOS 原生，非 Docker）
+#
+# 只放"项目自身"依赖：硬件桥接 + 测试 + 静态检查。
+# Odoo 自身的依赖由 setup_macos.sh 直接安装 Odoo 源码自带的 requirements.txt，
+# 跟着 Odoo 17 版本走，不在这里重复锁定（避免与 Odoo 版本冲突）。
+#
+# 金额/账本/对账等纯逻辑只用标准库 decimal，无需额外依赖。
+
+# ---- 硬件桥接服务 bridge/（FastAPI）----
+fastapi>=0.100,<1.0
+uvicorn[standard]>=0.22,<1.0
+pydantic>=2.0,<3.0
+
+# ---- 测试与静态检查（与 CI 一致）----
+pytest>=7.0
+flake8>=6.0

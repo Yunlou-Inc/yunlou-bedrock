@@ -5,8 +5,8 @@
 > 铁律：**CI 不绿不合并；对账不平不切换；无备份不变更；任何变更有回滚路径。**
 
 > **两条运行路线，按场景选**：
-> - **生产 / staging**：本文 Docker Compose 编排（第 1 节起）。
-> - **本地开发（macOS 10.15+，已装 PostgreSQL，不用 Docker）**：见 [deploy/dev/DEV-MACOS.md](dev/DEV-MACOS.md)，用源码 + 本地 PG 起，改代码即时生效。
+> - **生产 / staging**：本文 Docker Compose 编排 Odoo + PostgreSQL + Redis（第 1 节起）。
+> - **本地开发（macOS 10.15+，不用 Docker）**：见 [deploy/dev/DEV-MACOS.md](dev/DEV-MACOS.md)，只跑项目自身的纯逻辑判据（143 项测试）与硬件桥接，不碰 Odoo / 数据库，改代码即时生效。
 > 两条路线共用同一份 addons 与文档判据，CI 一视同仁。
 
 ---

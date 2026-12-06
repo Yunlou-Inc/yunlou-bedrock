@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # 启动硬件桥接服务（FastAPI，仅本地回环，Ctrl-C 停止）
 # 用法：bash deploy/dev/start_bridge.sh [--reload]
-# 前置：setup_macos.sh 已装 fastapi/uvicorn/pydantic
+# 前置：setup_macos.sh 已建 .venv 并装好 fastapi/uvicorn/pydantic
 # 说明：监听 127.0.0.1，绝不暴露公网（28-安全与权限方案）
+#       本服务是项目自身代码（bridge/main.py），不依赖 Odoo / 数据库。
 
 set -euo pipefail
 

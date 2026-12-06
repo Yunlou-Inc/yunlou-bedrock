@@ -15,9 +15,8 @@ filestore/
 .env
 *.local
 
-# macOS 原生开发（deploy/dev/）：本地密码与生成物禁止入库
+# macOS 原生开发（deploy/dev/）：本机配置禁止入库
 deploy/dev/local.env
-deploy/dev/odoo.conf
 
 # 数据与备份（含敏感会员数据，禁止入库）
 *.sql

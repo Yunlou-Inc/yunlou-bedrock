@@ -1,185 +1,148 @@
-# macOS 原生本地开发指南（不用 Docker）
+# 项目本地开发指南（macOS 10.15+，不用 Docker）
 
-> 适用：macOS 10.15+，已安装 PostgreSQL，想直接在本机跑 Odoo 17 + 自研模块 + 硬件桥接。
-> 目标：一条龙从零起本地环境；**所有密码只存本地 `local.env`，禁止入库**。
-> 配套：[RUNBOOK.md](../RUNBOOK.md)（Docker 生产部署）、[12-工程规范](../../docs/12-工程规范.md)。
+> 适用：在本机跑**这个项目自身**的代码——纯逻辑判据（账本/对账/促销/切换）、
+> 硬件桥接服务、对账与迁移脚本。所有命令只针对本仓库，不依赖外部环境。
+> 配套：[RUNBOOK.md](../RUNBOOK.md)（生产 Docker 部署）、[12-工程规范](../../docs/12-工程规范.md)。
 
-## 为什么单独给一条原生路线
+## 先把范围说清楚（重要）
 
-生产用 Docker（编排、隔离、可迁移），但本地开发为了**改代码即时生效、IDE 断点调试、连本机硬件**，直接用源码跑更顺手。两条路线共享同一套 addons 和判据，CI 一视同仁。
+本项目的核心资产是**不依赖 Odoo、不依赖数据库**的纯逻辑判据：
+
+- `tests/` 下 **143 项测试**：金额守恒、会员余额、库存、促销分摊、对账、切换、生鲜解析、多店调拨、离线加固……全部只用 Python 标准库 `decimal`。
+- `bridge/` 硬件桥接：独立 FastAPI 服务（小票机/钱箱/扫码枪），只监听 `127.0.0.1`。
+- `scripts/` 脚本：对账、迁移、切换判据，喂入 CSV/JSON 数据即可运行。
+
+因此本地开发**只需要 Python**，不需要 clone Odoo 源码、不需要 PostgreSQL、不需要 Docker。
+
+> 你已安装的 PostgreSQL 属于**生产 Docker 编排里 Odoo 承载层**的数据库。当前阶段（P0–P6 代码落地）项目不连库，所以本地不用碰它——等进入需要起真实 Odoo 实例的联调阶段，再按 [RUNBOOK](../RUNBOOK.md) 的 Docker 路线走。这里不让你去研究 Odoo，是因为项目现在还没有到那一步。
 
 ---
 
-## 0. 前置条件（你已装 PostgreSQL，其余按需补）
-
-在终端执行，缺什么装什么：
+## 0. 前置条件
 
 ```bash
-# 1) Xcode 命令行工具（编译 lxml/psycopg2 等 C 扩展必需）
+# 1) Xcode 命令行工具（若本机已装可跳过）
 xcode-select --install
 
-# 2) Python 3.11 —— Odoo 17 需要 3.10+，macOS 10.15 自带 Python 太旧
+# 2) Python 3.11（项目需 3.8+；用 Homebrew 装一个，不动系统 Python）
 brew install python@3.11
-#    若不用 Homebrew：pyenv install 3.11.9 + pyenv local 3.11.9
-
-# 3) 确认 PostgreSQL 在跑（你已装，验证即可）
-pg_isready -h 127.0.0.1 -p 5432
-psql -l            # 能列出数据库即 OK
+python3.11 --version
 ```
 
-> **Homebrew PG 的认证坑**：brew 装的 PostgreSQL 默认 superuser = 你的 macOS 登录用户名，且用 `trust` 或 `peer`。
-> 本方案全部走 `127.0.0.1:5432` TCP，并在 `init_db.sh` 里用 `$(whoami)` 连 PG 建角色/库。
-> 若你的 PG 用别的账号体系，按报错提示手工建角色即可（脚本会打印 SQL）。
+> 不用装 PostgreSQL、不用 clone Odoo。若本机没有 Homebrew，用 pyenv 装 Python 3.11 亦可。
 
 ---
 
-## 1. 获取 Odoo 17 源码
+## 1. 一键初始化（建 venv + 装依赖 + 测试自检）
 
 ```bash
-# clone 到任意目录（例如 ~/Projects/odoo-17），后面 ODOO_SRC 填它
-mkdir -p ~/Projects
-git clone --depth 1 --branch 17.0 https://github.com/odoo/odoo.git ~/Projects/odoo-17
-```
-
-> 国内网络慢可用镜像：`https://gitee.com/mirrors/odoo.git`（同样 `--branch 17.0`），
-> 但需自行确认镜像与官方 17.0 一致。源码根目录必须有 `odoo-bin` 和 `requirements.txt`。
-
----
-
-## 2. 配置本地环境变量
-
-```bash
-cp deploy/dev/local.env.example deploy/dev/local.env
-```
-
-编辑 `deploy/dev/local.env`，按本机实际填写：
-
-| 变量 | 说明 | 示例 |
-|---|---|---|
-| `PG_HOST/PORT` | 本地 PG | `127.0.0.1` / `5432` |
-| `PG_USER/PASSWORD` | **给 Odoo 用的角色**，自定义一个 | `ylbdev` / 你自己设的密码 |
-| `PG_DB` | 开发库名 | `ylb_dev` |
-| `ODOO_SRC` | 第 1 步 clone 的绝对路径 | `/Users/you/Projects/odoo-17` |
-| `ODOO_HTTP_PORT` | Odoo 端口 | `8069` |
-| `ODOO_ADMIN_PASSWD` | 主密码（本地随意，别用生产密码） | 自定义 |
-
-> ⚠️ 示例里的 `ylbdev_local_pwd`、`local_admin_passwd` 请改成你自己的值；`local.env` 已被 `.gitignore` 忽略。
-
----
-
-## 3. 一键初始化环境
-
-```bash
+cd yunlou-bedrock
 bash deploy/dev/setup_macos.sh
+
+# 若多版本 Python 共存，显式指定 3.11：
+PYTHON_BIN=$(brew --prefix python@3.11)/bin/python3.11 bash deploy/dev/setup_macos.sh
 ```
 
-它做五件事（幂等，可重复跑）：
+它只做三件事（幂等，可重复跑）：
 
-1. 读 `local.env` 并校验必填项
-2. 在项目根建 `.venv`（已 gitignore）
-3. pip 装 `requirements-dev.txt` + Odoo 源码 `requirements.txt`
-4. 校验 `ODOO_SRC/odoo-bin` 存在
-5. 渲染生成 `deploy/dev/odoo.conf`（已 gitignore）
-
-> 若 `pip install` 编译 `lxml`/`psycopg2` 报错，见第 8 节排错。
+1. 在项目根建 `.venv`（已 gitignore）
+2. pip 装 `requirements-dev.txt`（FastAPI 桥接 + pytest + flake8）
+3. 跑一次全量测试自检 —— 应 **143 passed**
 
 ---
 
-## 4. 初始化数据库 + 安装模块
+## 2. 日常跑测试（本地绿灯 = CI 绿灯）
 
 ```bash
-bash deploy/dev/init_db.sh
+bash deploy/dev/run_tests.sh
 ```
 
-它会：
-
-- 检查/创建 PG 角色 `PG_USER`（LOGIN + CREATEDB）和数据库 `PG_DB`（幂等）
-- 用 `odoo-bin -i ... --stop-after-init` 安装一期模块：
-  `base/web/mail/product/stock/point_of_sale` + 自研 `ylb_base … ylb_hardware`
-
-> **二期模块默认不装**：`ylb_scale / ylb_promo_pro / ylb_multi_store / ylb_offline` 按
-> [18-P6施工卡](../../docs/18-P6施工卡.md) 需单独门禁放行后再装。要本地试装可追加：
-> `.venv/bin/python ODOO_SRC/odoo-bin -c deploy/dev/odoo.conf -d ylb_dev -i ylb_scale --stop-after-init`
-
----
-
-## 5. 启动服务（两个终端）
-
-**终端 A — Odoo：**
+等价于 CI 的两条命令（见 `.github/workflows/ci.yml`）：
 
 ```bash
-bash deploy/dev/start_odoo.sh
-```
-
-访问 `http://127.0.0.1:8069`，用 `admin` / 你设的 `ODOO_ADMIN_PASSWD` 登录。
-`odoo.conf` 已开 `dev=reload`，改 py 文件会自动重载。
-
-**终端 B — 硬件桥接：**
-
-```bash
-bash deploy/dev/start_bridge.sh --reload     # --reload 改代码自动重启
-curl http://127.0.0.1:8765/status            # 健康检查
-```
-
-> 桥接只监听 `127.0.0.1`，不暴露公网。真机调试时把打印机/扫码枪接到本机，桥接服务通过串口/网口转发。
-
----
-
-## 6. 跑测试（不需要 Odoo 运行时）
-
-账本、促销、对账、切换判据都是纯逻辑，直接跑：
-
-```bash
-.venv/bin/python -m pytest -q tests/
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest -q tests/
 .venv/bin/flake8 --max-line-length=100 --extend-ignore=E501,W503 tests/
 ```
 
-当前应 **143 passed**。CI 用同样命令（见 `.github/workflows/ci.yml`）。
+> `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` 用来规避 macOS 上偶发的第三方 pytest 插件冲突，不影响测试结果。
 
 ---
 
-## 7. 日常开发闭环
+## 3. 起硬件桥接服务（可选，连真硬件时）
+
+```bash
+bash deploy/dev/start_bridge.sh --reload     # --reload：改代码自动重启
+curl http://127.0.0.1:8765/status            # 健康检查
+```
+
+接口（依据 [10-模块与接口规划](../../docs/10-模块与接口规划.md) 3.3）：
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| GET | `/status` | 各硬件在线状态 |
+| POST | `/print/receipt` | 打印小票（可选同时弹钱箱） |
+| POST | `/drawer/open` | 弹钱箱 |
+| POST | `/scale/plu` | 下发 PLU 到标签秤（P6 预留，当前明确返回未实现） |
+| GET | `/scale/read` | 读秤重量（标签秤方案不用，预留） |
+
+> 桥接只监听 `127.0.0.1`，不暴露公网（见 [28-安全与权限方案](../../docs/28-安全与权限方案.md)）。
+> 端口可用 `deploy/dev/local.env` 的 `BRIDGE_PORT` 覆盖；该文件可选，不建也能起。
+
+---
+
+## 4. 跑脚本样例（纯逻辑，喂数据即可）
+
+三个判据脚本可直接用样例数据跑，不需要数据库：
+
+```bash
+# P4 逐日对账：会员余额双轨 / 订单逐笔 / 四方对账 / 连续7天清零
+.venv/bin/python scripts/reconcile_daily.py
+
+# P5 切换判据：Go/No-Go / 基准冻结 / 首日日结 / 回滚触发
+.venv/bin/python scripts/cutover.py
+
+# 余额迁移：解析 CSV、校验总额 S=S′、N=N′
+.venv/bin/python scripts/migrate_balance.py
+```
+
+这些脚本是"判据 + 数据夹具"的组合；接真实数据时，由 Odoo 侧脚本负责拉数喂进来——
+但那属于联调阶段，本地先用样例数据验证判据本身。
+
+---
+
+## 5. 日常开发闭环
 
 | 动作 | 命令 |
 |---|---|
-| 改了模型字段/XML | Odoo 重启或 `dev=reload` 自动生效；必要时 `-u ylb_xxx` 升级模块 |
-| 升级某模块 | `.venv/bin/python $ODOO_SRC/odoo-bin -c deploy/dev/odoo.conf -d ylb_dev -u ylb_product --stop-after-init` |
-| 跑单测 | `.venv/bin/python -m pytest -q tests/` |
-| 对账自检 | 见 [RUNBOOK 第 4 节](../RUNBOOK.md) |
-| 停服务 | 对应终端 Ctrl-C |
+| 改了判据逻辑 | `bash deploy/dev/run_tests.sh`（143 项全跑） |
+| 改了桥接代码 | `start_bridge.sh --reload` 自动重启 + `curl /status` |
+| 改了金额口径 | 先跑 `tests/test_money.py`，确认金额守恒 |
+| 对账自检 | `bash deploy/dev/run_tests.sh` 含 P4 对账判据用例 |
+| 停服务 | 桥接终端 Ctrl-C |
 
-**升级模块完整写法**（把变量替换为你的实际值）：
-
-```bash
-.venv/bin/python <ODOO_SRC>/odoo-bin \
-  -c deploy/dev/odoo.conf -d ylb_dev \
-  -u ylb_product --stop-after-init
-```
+**铁律**：CI 不绿不合并。本地 `run_tests.sh` 全绿再提交。
 
 ---
 
-## 8. 常见坑（macOS 10.15 专项）
+## 6. 常见坑（macOS 10.15）
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `pip install lxml` 编译失败 | 缺 libxml2/libxslt 或 Xcode CLT | `xcode-select --install`；`brew install libxml2 libxslt` 后 `pip install lxml --no-binary :all:` |
-| `psycopg2` 装不上 | 缺 libpq/PG 头文件 | `pip install psycopg2-binary`（脚本装 Odoo requirements 时若失败可手动补） |
-| Odoo 起不来报 `No module named 'psycopg2'` | venv 没装 Odoo 依赖 | 重跑 setup 或 `pip install -r $ODOO_SRC/requirements.txt` |
-| 连 PG 报 `peer authentication failed` | 走了 Unix socket | 确认 `odoo.conf` 里 `db_host=127.0.0.1`（TCP），不要用空 host |
-| `createdb: permission denied` | 当前用户非 PG superuser | 用 `psql -U postgres` 手工执行脚本打印的 `CREATE ROLE ... CREATEDB;` |
-| `addons_path` 找不到模块 | ODOO_SRC 路径错 | 确认 `$ODOO_SRC/addons` 和 `$ODOO_SRC/odoo/addons` 都存在，且有 `odoo-bin` |
-| 页面样式缺失/空白 | Odoo 未装 web | `init_db.sh` 已含 `web`；若仍异常，清浏览器缓存或 `-u web` |
-| Python 版本报错 | 用了系统 Python 3.7 | setup 用 `PYTHON_BIN` 指定 3.11：`PYTHON_BIN=$(brew --prefix python@3.11)/bin/python3.11 bash setup_macos.sh` |
+| `venv` 创建失败 | Python 太旧（系统自带 3.7） | `PYTHON_BIN=$(brew --prefix python@3.11)/bin/python3.11 bash setup_macos.sh` |
+| pytest 报插件错误 | 本机第三方插件冲突 | 已用 `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` 规避；勿手工去掉 |
+| 桥接端口被占 | 8765 已用 | 改 `deploy/dev/local.env` 的 `BRIDGE_PORT` |
+| flake8 找不到 | 未装依赖 | 重跑 `setup_macos.sh` |
+| 想连真打印机/扫码枪 | 硬件未接 | 接本机串口/网口后起桥接；判定失败全部可见，不假装成功 |
 
 ---
 
-## 9. 与 Docker 生产方案的关系
+## 7. 与 Docker 生产方案的关系
 
-- 本地原生（本文）和 `deploy/docker-compose.yml`（生产）**共用同一份 addons 与文档判据**。
-- 本地验证通过的功能，进 staging 仍走 Docker，门禁不变（CI 不绿不合并、对账不平不切换）。
-- 二期模块、真实硬件、支付/税控 SDK 的真实验收仍按 [RUNBOOK](../RUNBOOK.md) 执行，本地原生只加速开发迭代。
+- 本地（本文）跑**项目自身的纯逻辑与桥接**，追求"改完即见效、能断点、连真硬件"。
+- 生产（`deploy/docker-compose.yml`，见 [RUNBOOK](../RUNBOOK.md)）用 Docker 编排 Odoo + PostgreSQL + Redis，追求"可迁移、可回滚、可编排"。
+- 两者共用同一份 `addons/` 与文档判据，CI 一视同仁。
+- 真机硬件、支付/税控 SDK 的验收仍按 RUNBOOK 在实际环境完成——本地纯逻辑判据不能替代真机实测。
 
 ## 一句话
 
-> 本地原生开发追求"改完即见效、能断点、连真硬件"；生产 Docker 追求"可迁移、可回滚、可编排"。
-> 两者不是二选一，而是同一套代码在开发态与生产态的两种跑法。
+> 本地开发只跑这个项目本身：Python + 143 项判据 + 硬件桥接，不碰 Odoo、不碰数据库、不用 Docker。

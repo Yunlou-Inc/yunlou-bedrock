@@ -50,9 +50,13 @@
 <body>
 <header>
   <b>云楼·磐石 Web POS</b>
-  <span>纯逻辑判据闭环 · <span id="health">连接中…</span></span>
+  <span>多租户 · <span id="health">连接中…</span></span>
 </header>
 <div class="wrap">
+  <div class="card" style="grid-column:1/-1">
+    <label>当前门店（切换后商品/库存/会员按店隔离）</label>
+    <select id="tenant" onchange="switchTenant()"></select>
+  </div>
   <div class="card">
     <h2>商品（点击加入购物车）</h2>
     <div class="grid" id="products"></div>
@@ -84,20 +88,44 @@
 </div>
 
 <script>
-let products = [], cart = [], seq = 0;
+let products = [], cart = [], seq = 0, tenant = 'T1';
 
-const api = (path, opts) => fetch(path, opts).then(r => r.json().then(j => ({ok:r.ok, body:j})));
+const api = (path, opts) => {
+  opts = opts || {};
+  opts.headers = Object.assign({}, opts.headers, {'X-Tenant-Id': tenant});
+  return fetch(path, opts).then(r => r.json().then(j => ({ok:r.ok, body:j})));
+};
 
 async function init(){
   try {
     const h = await api('/health');
     document.getElementById('health').textContent = h.ok ? '服务正常' : '异常';
-    const s = await api('/api/state');
-    products = s.body.products;
-    renderProducts();
+    const t = await api('/api/tenants');
+    const sel = document.getElementById('tenant');
+    sel.innerHTML = '';
+    (t.body.tenants || []).forEach(x => {
+      const o = document.createElement('option');
+      o.value = x.tenant_id; o.textContent = x.name + '（' + x.tenant_id + '）';
+      sel.appendChild(o);
+    });
+    tenant = sel.value || 'T1';
+    await loadState();
   } catch(e) {
     document.getElementById('health').textContent = '未连接（请先启动 pos_api）';
   }
+}
+
+async function loadState(){
+  const s = await api('/api/state');
+  products = s.body.products;
+  renderProducts();
+}
+
+async function switchTenant(){
+  tenant = document.getElementById('tenant').value;
+  cart = []; renderCart();
+  document.getElementById('result').innerHTML = '';
+  await loadState();
 }
 
 function renderProducts(){

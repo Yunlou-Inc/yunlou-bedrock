@@ -31,3 +31,6 @@ backups/
 .vscode/
 .idea/
 .DS_Store
+
+# Web POS 本地数据库（含营业数据，禁止入库）
+app_data/
